@@ -24,9 +24,9 @@ jobs:
           java-version: '17'
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
-      - name: Install Android SDK packages
+      - name: Install Android SDK
         run: |
           sdkmanager --install "platform-tools"
           sdkmanager --install "platforms;android-35"
@@ -41,12 +41,12 @@ jobs:
         run: |
           unzip -q orkas-network-source-bundle.zip -d extracted
 
-      - name: Find Android project
+      - name: Locate project
         id: project
         run: |
           FILE=$(find extracted -name settings.gradle -o -name settings.gradle.kts | head -n 1)
           if [ -z "$FILE" ]; then
-            echo "Android Gradle project not found"
+            echo "Gradle project not found"
             exit 1
           fi
           echo "dir=$(dirname "$FILE")" >> "$GITHUB_OUTPUT"
