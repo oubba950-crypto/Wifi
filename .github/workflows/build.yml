@@ -1,0 +1,45 @@
+
+name: Build ORKAS NETWORK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android 17 SDK
+        run: sdkmanager "platforms;android-37" "platform-tools"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.6.0'
+
+      - name: Extract project
+        run: |
+          unzip -q orkas-network-source-bundle.zip -d extracted
+
+      - name: Build APK
+        working-directory: extracted/ORKAS-NETWORK
+        run: gradle --no-daemon assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ORKAS-NETWORK-APK
+          path: extracted/ORKAS-NETWORK/app/build/outputs/apk/debug/app-debug.apk
