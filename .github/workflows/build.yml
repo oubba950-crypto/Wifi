@@ -9,6 +9,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -21,9 +22,10 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
-
-      - name: Install Android 17 SDK
-        run: sdkmanager "platforms;android-37" "platform-tools"
+        with:
+          cmdline-tools-version: '12266719'
+          packages: 'platform-tools platforms;android-37'
+          accept-android-sdk-licenses: true
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -34,12 +36,19 @@ jobs:
         run: |
           unzip -q orkas-network-source-bundle.zip -d extracted
 
+      - name: Locate project
+        run: |
+          find extracted -name settings.gradle -o -name settings.gradle.kts
+
       - name: Build APK
-        working-directory: extracted/ORKAS-NETWORK
-        run: gradle --no-daemon assembleDebug
+        run: |
+          PROJECT_DIR=$(dirname "$(find extracted -name settings.gradle -o -name settings.gradle.kts | head -n 1)")
+          cd "$PROJECT_DIR"
+          gradle --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: ORKAS-NETWORK-APK
-          path: extracted/ORKAS-NETWORK/app/build/outputs/apk/debug/app-debug.apk
+          path: extracted/**/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
